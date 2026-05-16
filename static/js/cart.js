@@ -427,11 +427,11 @@ function updateCartItem(productId, quantity, inputElement = null) {
 
 function removeFromCart(productId) {
     if (window.showConfirm) {
-        window.showConfirm('Remove Item', 'Are you sure you want to remove this item from your cart?', () => {
+        window.showConfirm('ከዕቃ ዝርዝር ማስወጣት', 'ይህን ዕቃ ከዕቃ ዝርዝርዎ ማስወጣት ይፈልጋሉ?', () => {
             performRemove(productId);
         });
     } else {
-        if (confirm('Are you sure you want to remove this item from your cart?')) {
+        if (confirm('ይህን ዕቃ ከዕቃ ዝርዝርዎ ማስወጣት ይፈልጋሉ?')) {
             performRemove(productId);
         }
     }
@@ -443,7 +443,7 @@ function performRemove(productId) {
     getCartManager().removeItem(productId)
         .then(result => {
             if (result.success) {
-                if (window.showSuccess) window.showSuccess('Item removed from cart');
+                if (window.showSuccess) window.showSuccess('ዕቃው ከዝርዝር ወጣ');
                 
                 // Remove item from DOM
                 const itemRow = document.querySelector(`.cart-item[data-id="${productId}"], .cart-item[data-product-id="${productId}"]`);
@@ -472,18 +472,18 @@ function clearCart() {
     const callback = () => {
         getCartManager().clearCart()
             .then(() => {
-                if (window.showSuccess) window.showSuccess('Cart cleared');
+                if (window.showSuccess) window.showSuccess('ዕቃ ዝርዝር ጸዳ');
                 location.reload();
             })
             .catch(() => {
-                if (window.showError) window.showError('Error clearing cart');
+                if (window.showError) window.showError('ዕቃ ዝርዝር ሲጸዳ ስህተት ተፈጠረ');
             });
     };
     
     if (window.showConfirm) {
-        window.showConfirm('Clear Cart', 'Are you sure you want to remove all items from your cart?', callback);
+        window.showConfirm('ዕቃ ዝርዝር ማጽዳት', 'ሁሉንም ዕቃዎች ከዕቃ ዝርዝርዎ ማስወጣት ይፈልጋሉ?', callback);
     } else {
-        if (confirm('Are you sure you want to remove all items from your cart?')) {
+        if (confirm('ሁሉንም ዕቃዎች ከዕቃ ዝርዝርዎ ማስወጣት ይፈልጋሉ?')) {
             callback();
         }
     }

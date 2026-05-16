@@ -427,26 +427,26 @@
                     if (summaryTotal) summaryTotal.textContent = formatPriceNumber(data.total) + ' ETB';
                     
                     if (window.updateCartCount) window.updateCartCount(data.count);
-                    if (window.showToast) window.showToast('Item removed from cart', 'success');
+                    if (window.showToast) window.showToast('ዕቃው ከዝርዝር ወጣ', 'success');
                     
                     const remainingItems = document.querySelectorAll('.cart-item').length;
                     if (remainingItems === 0) {
                         location.reload();
                     }
                 } else {
-                    if (window.showToast) window.showToast('Failed to remove item', 'error');
+                    if (window.showToast) window.showToast('ዕቃውን ማስወጣት አልተቻለም', 'error');
                 }
             })
             .catch(error => {
                 console.error('Error removing item:', error);
-                if (window.showToast) window.showToast('Error removing item', 'error');
+                if (window.showToast) window.showToast('ዕቃውን ሲያስወጡ ስህተት ተፈጠረ', 'error');
             });
         };
         
         if (window.showConfirm) {
-            window.showConfirm('Remove Item', 'Are you sure you want to remove this item from your cart?', callback);
+            window.showConfirm('ከዕቃ ዝርዝር ማስወጣት', 'ይህን ዕቃ ከዕቃ ዝርዝርዎ ማስወጣት ይፈልጋሉ?', callback);
         } else {
-            if (confirm('Are you sure you want to remove this item from your cart?')) callback();
+            if (confirm('ይህን ዕቃ ከዕቃ ዝርዝርዎ ማስወጣት ይፈልጋሉ?')) callback();
         }
     }
     
@@ -460,18 +460,18 @@
                 }
             })
             .then(() => {
-                if (window.showToast) window.showToast('Cart cleared', 'success');
+                if (window.showToast) window.showToast('ዕቃ ዝርዝር ጸዳ', 'success');
                 location.reload();
             })
             .catch(() => {
-                if (window.showToast) window.showToast('Error clearing cart', 'error');
+                if (window.showToast) window.showToast('ዕቃ ዝርዝር ሲጸዳ ስህተት ተፈጠረ', 'error');
             });
         };
         
         if (window.showConfirm) {
-            window.showConfirm('Clear Cart', 'Are you sure you want to remove all items from your cart?', callback);
+            window.showConfirm('ዕቃ ዝርዝር ማጽዳት', 'ሁሉንም ዕቃዎች ከዕቃ ዝርዝርዎ ማስወጣት ይፈልጋሉ?', callback);
         } else {
-            if (confirm('Are you sure you want to remove all items from your cart?')) callback();
+            if (confirm('ሁሉንም ዕቃዎች ከዕቃ ዝርዝርዎ ማስወጣት ይፈልጋሉ?')) callback();
         }
     }
     

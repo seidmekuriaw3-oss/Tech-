@@ -60035,3 +60035,6 @@ NameError: name 'WHATSAPP_NUMBER' is not defined
 2026-05-16 08:16:43,806 - app - INFO - Initializing Ethiosadat Furniture Application
 2026-05-16 08:16:43,869 - app - INFO - Database initialized successfully
 2026-05-16 08:16:43,869 - app - INFO - Application initialized successfully
+2026-05-16 08:19:09,607 - app - INFO - Initializing Ethiosadat Furniture Application
+2026-05-16 08:19:09,638 - app - INFO - Database initialized successfully
+2026-05-16 08:19:09,639 - app - INFO - Application initialized successfully
