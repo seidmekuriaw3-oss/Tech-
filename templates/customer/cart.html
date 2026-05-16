@@ -331,6 +331,11 @@
 </div>
 
 <script>
+    function formatPriceNumber(num) {
+        if (num === undefined || num === null) return '0';
+        return parseFloat(num).toLocaleString('en-US');
+    }
+
     function updateCartItemQuantity(productId, newQuantity) {
         if (newQuantity < 1) {
             removeCartItem(productId);

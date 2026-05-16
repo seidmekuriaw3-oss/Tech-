@@ -354,22 +354,60 @@ def api_cart_update():
     if quantity <= 0:
         return api_cart_remove()
     
+    db = get_db()
+    cursor = db.cursor()
+
     if session.get('user_id'):
-        db = get_db()
-        cursor = db.cursor()
         cursor.execute("""
             UPDATE cart_items SET quantity = ? 
             WHERE user_id = ? AND product_id = ?
         """, (quantity, session['user_id'], product_id))
         db.commit()
+        # Compute updated totals
+        cursor.execute("""
+            SELECT ci.quantity, p.price
+            FROM cart_items ci
+            JOIN products p ON ci.product_id = p.id
+            WHERE ci.user_id = ?
+        """, (session['user_id'],))
+        rows = cursor.fetchall()
+        subtotal = sum(r['price'] * r['quantity'] for r in rows)
+        item_count = sum(r['quantity'] for r in rows)
     else:
         cart = session.get('cart', {})
         cart_key = str(product_id)
         cart[cart_key] = quantity
         session['cart'] = cart
         session.modified = True
-    
-    return jsonify({'success': True, 'message': 'Cart updated'})
+        # Compute updated totals for guest
+        if cart:
+            placeholders = ','.join(['?'] * len(cart))
+            cursor.execute(f"SELECT id, price FROM products WHERE id IN ({placeholders})", list(cart.keys()))
+            products = {str(r['id']): r['price'] for r in cursor.fetchall()}
+            subtotal = sum(products.get(k, 0) * v for k, v in cart.items())
+            item_count = sum(cart.values())
+        else:
+            subtotal = 0
+            item_count = 0
+
+    # Get item total for the specific product
+    cursor.execute("SELECT price FROM products WHERE id = ?", (product_id,))
+    prod = cursor.fetchone()
+    item_total = (prod['price'] * quantity) if prod else 0
+
+    is_logged_in = bool(session.get('user_id'))
+    totals = calc_cart_totals(subtotal, is_logged_in=is_logged_in)
+
+    return jsonify({
+        'success': True,
+        'message': 'Cart updated',
+        'item_total': item_total,
+        'count': item_count,
+        'subtotal': totals['subtotal'],
+        'discount': totals['discount'],
+        'shipping_cost': totals['shipping_cost'],
+        'total': totals['total'],
+    })
 
 
 @api_bp.route('/cart')
