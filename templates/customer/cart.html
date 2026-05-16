@@ -212,7 +212,7 @@
                     <div class="cart-item-actions" style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
                         <div class="quantity-wrapper">
                             <button class="quantity-btn" onclick="changeQty(this, -1)">-</button>
-                            <input type="number" class="quantity-input" value="{{ item.quantity }}" min="1"
+                            <input type="text" class="quantity-input" value="{{ item.quantity }}"
                                    data-id="{{ item.product_id }}" readonly>
                             <button class="quantity-btn" onclick="changeQty(this, 1)">+</button>
                         </div>
