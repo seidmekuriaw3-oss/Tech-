@@ -341,53 +341,53 @@
             removeCartItem(productId);
             return;
         }
-        
-        fetch('{{ url_for('api.api_cart_update') }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({
-                product_id: parseInt(productId),
-                quantity: newQuantity
-            })
+
+        var url = '/api/cart/update?product_id=' + parseInt(productId) + '&quantity=' + parseInt(newQuantity);
+        fetch(url, {
+            method: 'GET',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
         })
-        .then(response => response.json())
-        .then(data => {
+        .then(function(response) { return response.text(); })
+        .then(function(text) {
+            var data;
+            try { data = JSON.parse(text); } catch(e) {
+                console.error('Cart update parse error:', text);
+                if (window.showToast) window.showToast('ጋሪ ማዘመን ችግር ተፈጠረ', 'error');
+                return;
+            }
             if (data.success) {
-                const quantityInput = document.querySelector(`.quantity-input[data-id="${productId}"]`);
+                var quantityInput = document.querySelector('.quantity-input[data-id="' + productId + '"]');
                 if (quantityInput) quantityInput.value = newQuantity;
-                
-                const itemCard = document.querySelector(`.cart-item[data-id="${productId}"]`);
+
+                var itemCard = document.querySelector('.cart-item[data-id="' + productId + '"]');
                 if (itemCard) {
-                    const itemTotalSpan = itemCard.querySelector('.item-total');
+                    var itemTotalSpan = itemCard.querySelector('.item-total');
                     if (itemTotalSpan) itemTotalSpan.textContent = formatPriceNumber(data.item_total) + ' ETB';
                 }
-                
-                const summarySubtotal = document.getElementById('summarySubtotal');
-                const summaryDiscount = document.getElementById('summaryDiscount');
-                const summaryShipping = document.getElementById('summaryShipping');
-                const summaryTotal = document.getElementById('summaryTotal');
-                
+
+                var summarySubtotal = document.getElementById('summarySubtotal');
+                var summaryDiscount = document.getElementById('summaryDiscount');
+                var summaryShipping = document.getElementById('summaryShipping');
+                var summaryTotal = document.getElementById('summaryTotal');
+
                 if (summarySubtotal) summarySubtotal.textContent = formatPriceNumber(data.subtotal) + ' ETB';
                 if (summaryDiscount && data.discount > 0) {
                     summaryDiscount.textContent = '- ' + formatPriceNumber(data.discount) + ' ETB';
                 }
                 if (summaryShipping) {
-                    summaryShipping.textContent = data.shipping_cost === 0 ? 'Free' : formatPriceNumber(data.shipping_cost) + ' ETB';
+                    summaryShipping.textContent = data.shipping_cost === 0 ? 'ነፃ' : formatPriceNumber(data.shipping_cost) + ' ETB';
                 }
                 if (summaryTotal) summaryTotal.textContent = formatPriceNumber(data.total) + ' ETB';
-                
+
                 if (window.updateCartCount) window.updateCartCount(data.count);
-                if (window.showToast) window.showToast('Cart updated', 'success');
+                if (window.showToast) window.showToast('ጋሪ ተዘምኗል', 'success');
             } else {
-                if (window.showToast) window.showToast('Failed to update cart', 'error');
+                if (window.showToast) window.showToast(data.error || 'ጋሪ ማዘመን አልተቻለም', 'error');
             }
         })
-        .catch(error => {
-            console.error('Error updating cart:', error);
-            if (window.showToast) window.showToast('Error updating cart', 'error');
+        .catch(function(error) {
+            console.error('Cart update network error:', error);
+            if (window.showToast) window.showToast('የኔትወርክ ችግር ተፈጠረ', 'error');
         });
     }
     

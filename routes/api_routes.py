@@ -337,77 +337,85 @@ def api_cart_remove():
 @api_bp.route('/cart/update', methods=['GET', 'POST'])
 def api_cart_update():
     """Update product quantity in cart"""
-    if request.method == 'GET':
-        product_id = request.args.get('product_id')
-        quantity = int(request.args.get('quantity', 1))
-    else:
-        data = request.get_json(silent=True) or {}
-        product_id = data.get('product_id')
-        quantity = data.get('quantity', 1)
-    if product_id:
-        product_id = int(product_id)
-    quantity = int(quantity)
-    
-    if not product_id:
-        return jsonify({'success': False, 'error': 'Product ID required'}), 400
-    
-    if quantity <= 0:
-        return api_cart_remove()
-    
-    db = get_db()
-    cursor = db.cursor()
-
-    if session.get('user_id'):
-        cursor.execute("""
-            UPDATE cart_items SET quantity = ? 
-            WHERE user_id = ? AND product_id = ?
-        """, (quantity, session['user_id'], product_id))
-        db.commit()
-        # Compute updated totals
-        cursor.execute("""
-            SELECT ci.quantity, p.price
-            FROM cart_items ci
-            JOIN products p ON ci.product_id = p.id
-            WHERE ci.user_id = ?
-        """, (session['user_id'],))
-        rows = cursor.fetchall()
-        subtotal = sum(r['price'] * r['quantity'] for r in rows)
-        item_count = sum(r['quantity'] for r in rows)
-    else:
-        cart = session.get('cart', {})
-        cart_key = str(product_id)
-        cart[cart_key] = quantity
-        session['cart'] = cart
-        session.modified = True
-        # Compute updated totals for guest
-        if cart:
-            placeholders = ','.join(['?'] * len(cart))
-            cursor.execute(f"SELECT id, price FROM products WHERE id IN ({placeholders})", list(cart.keys()))
-            products = {str(r['id']): r['price'] for r in cursor.fetchall()}
-            subtotal = sum(products.get(k, 0) * v for k, v in cart.items())
-            item_count = sum(cart.values())
+    import traceback
+    try:
+        if request.method == 'GET':
+            product_id = request.args.get('product_id')
+            quantity = int(request.args.get('quantity', 1))
         else:
-            subtotal = 0
-            item_count = 0
+            data = request.get_json(force=True, silent=True) or {}
+            product_id = data.get('product_id')
+            quantity = data.get('quantity', 1)
+        if product_id:
+            product_id = int(product_id)
+        quantity = int(quantity)
 
-    # Get item total for the specific product
-    cursor.execute("SELECT price FROM products WHERE id = ?", (product_id,))
-    prod = cursor.fetchone()
-    item_total = (prod['price'] * quantity) if prod else 0
+        if not product_id:
+            return jsonify({'success': False, 'error': 'Product ID required'}), 400
 
-    is_logged_in = bool(session.get('user_id'))
-    totals = calc_cart_totals(subtotal, is_logged_in=is_logged_in)
+        if quantity <= 0:
+            return api_cart_remove()
 
-    return jsonify({
-        'success': True,
-        'message': 'Cart updated',
-        'item_total': item_total,
-        'count': item_count,
-        'subtotal': totals['subtotal'],
-        'discount': totals['discount'],
-        'shipping_cost': totals['shipping_cost'],
-        'total': totals['total'],
-    })
+        db = get_db()
+        cursor = db.cursor()
+
+        if session.get('user_id'):
+            cursor.execute("""
+                UPDATE cart_items SET quantity = ?
+                WHERE user_id = ? AND product_id = ?
+            """, (quantity, session['user_id'], product_id))
+            db.commit()
+            cursor.execute("""
+                SELECT ci.quantity, p.price
+                FROM cart_items ci
+                JOIN products p ON ci.product_id = p.id
+                WHERE ci.user_id = ?
+            """, (session['user_id'],))
+            rows = cursor.fetchall()
+            subtotal = float(sum(float(r['price']) * int(r['quantity']) for r in rows))
+            item_count = int(sum(int(r['quantity']) for r in rows))
+        else:
+            cart = session.get('cart', {})
+            cart_key = str(product_id)
+            cart[cart_key] = quantity
+            session['cart'] = cart
+            session.modified = True
+            if cart:
+                placeholders = ','.join(['?'] * len(cart))
+                cursor.execute(
+                    f"SELECT id, price FROM products WHERE id IN ({placeholders})",
+                    [int(k) for k in cart.keys()]
+                )
+                products = {str(r['id']): float(r['price']) for r in cursor.fetchall()}
+                subtotal = float(sum(products.get(k, 0) * int(v) for k, v in cart.items()))
+                item_count = int(sum(int(v) for v in cart.values()))
+            else:
+                subtotal = 0.0
+                item_count = 0
+
+        cursor.execute("SELECT price FROM products WHERE id = ?", (product_id,))
+        prod = cursor.fetchone()
+        item_total = float(float(prod['price']) * quantity) if prod else 0.0
+
+        is_logged_in = bool(session.get('user_id'))
+        totals = calc_cart_totals(subtotal, is_logged_in=is_logged_in)
+
+        return jsonify({
+            'success': True,
+            'message': 'Cart updated',
+            'item_total': float(item_total),
+            'count': int(item_count),
+            'subtotal': float(totals['subtotal']),
+            'discount': float(totals['discount']),
+            'shipping_cost': float(totals['shipping_cost']),
+            'total': float(totals['total']),
+        })
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).error(
+            'api_cart_update error: %s\n%s', e, traceback.format_exc()
+        )
+        return jsonify({'success': False, 'error': 'Server error: ' + str(e)}), 500
 
 
 @api_bp.route('/cart')
