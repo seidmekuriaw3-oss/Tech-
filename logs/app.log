@@ -60004,3 +60004,21 @@ NameError: name 'WHATSAPP_NUMBER' is not defined
 2026-05-16 02:50:24,549 - app - INFO - Initializing Ethiosadat Furniture Application
 2026-05-16 02:50:24,609 - app - INFO - Database initialized successfully
 2026-05-16 02:50:24,609 - app - INFO - Application initialized successfully
+2026-05-16 10:23:40,554 - app - INFO - Initializing Ethiosadat Furniture Application
+2026-05-16 10:23:42,477 - app - INFO - Database initialized successfully
+2026-05-16 10:23:42,477 - app - INFO - Application initialized successfully
+2026-05-16 10:24:09,842 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/static/images/logo.svg
+2026-05-16 10:24:47,289 - app - INFO - Initializing Ethiosadat Furniture Application
+2026-05-16 10:24:47,365 - app - INFO - Database initialized successfully
+2026-05-16 10:24:47,366 - app - INFO - Application initialized successfully
+2026-05-16 10:25:54,646 - app - INFO - Initializing Ethiosadat Furniture Application
+2026-05-16 10:25:54,717 - app - INFO - Database initialized successfully
+2026-05-16 10:25:54,718 - app - INFO - Application initialized successfully
+2026-05-16 10:25:56,404 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/favicon.ico
+2026-05-16 10:28:16,745 - app - INFO - Initializing Ethiosadat Furniture Application
+2026-05-16 10:28:16,816 - app - INFO - Database initialized successfully
+2026-05-16 10:28:16,816 - app - INFO - Application initialized successfully
+2026-05-16 10:28:54,543 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/favicon.ico
+2026-05-16 10:29:19,199 - app - INFO - Initializing Ethiosadat Furniture Application
+2026-05-16 10:29:19,275 - app - INFO - Database initialized successfully
+2026-05-16 10:29:19,276 - app - INFO - Application initialized successfully

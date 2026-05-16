@@ -18830,3 +18830,6 @@ Traceback (most recent call last):
 NameError: name 'WHATSAPP_NUMBER' is not defined
 
 2026-05-16 02:10:46,439 - app - WARNING - 404 Error: http://localhost:5000/favicon.ico
+2026-05-16 10:24:09,842 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/static/images/logo.svg
+2026-05-16 10:25:56,404 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/favicon.ico
+2026-05-16 10:28:54,543 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/favicon.ico
