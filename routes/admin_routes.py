@@ -181,7 +181,7 @@ def product_create():
             category_id = int(request.form.get('category_id', 0) or 0) or None
             material = request.form.get('material', '')
             color = request.form.get('color', '')
-            sku = request.form.get('sku', '').strip() or None
+            sku = request.form.get('sku', '').strip() or f"PRD-{uuid.uuid4().hex[:6].upper()}"
             is_featured = 1 if request.form.get('is_featured') else 0
             is_new = 1 if request.form.get('is_new') else 0
 
