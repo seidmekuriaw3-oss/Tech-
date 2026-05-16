@@ -768,7 +768,8 @@ def order_detail(order_id):
 
         return render_template('auth/order_detail.html',
                                order=dict(order),
-                               items=[dict(i) for i in items] if items else [])
+                               items=[dict(i) for i in items] if items else [],
+                               whatsapp_number=WHATSAPP_NUMBER)
     except Exception as e:
         print(f"Order detail error: {e}")
         flash('Error loading order.', 'error')
@@ -926,14 +927,23 @@ def reset_password(token):
 
 # ==================== ORDER TRACKING ====================
 
-@customer_bp.route('/track-order/<order_number>')
-def track_order(order_number):
-    """Public order tracking page."""
+WHATSAPP_NUMBER = '251906020606'
+
+
+@customer_bp.route('/track-order', methods=['GET'])
+def track_order_public():
+    """Public order tracking search page."""
     lang = get_lang()
+    order_number = request.args.get('order', '').strip().upper()
+
+    if not order_number:
+        return render_template('customer/track_order.html',
+                               order=None, items=[], lang=lang,
+                               whatsapp_number=WHATSAPP_NUMBER, error=None)
+
     try:
         conn = get_db()
         cursor = conn.cursor()
-
         cursor.execute("""
             SELECT o.*, u.full_name, u.email, u.phone
             FROM orders o LEFT JOIN users u ON o.user_id = u.id
@@ -942,11 +952,12 @@ def track_order(order_number):
         order = cursor.fetchone()
 
         if not order:
-            flash('Order not found!', 'error')
-            return redirect(url_for('customer.index'))
+            return render_template('customer/track_order.html',
+                                   order=None, items=[], lang=lang,
+                                   whatsapp_number=WHATSAPP_NUMBER,
+                                   error=f'No order found with number "{order_number}". Please check and try again.')
 
         order_dict = dict(order)
-
         cursor.execute("""
             SELECT oi.*, p.name, p.name_am, p.name_ar, p.thumbnail
             FROM order_items oi JOIN products p ON oi.product_id = p.id
@@ -956,11 +967,20 @@ def track_order(order_number):
         items_list = [dict(i) for i in items] if items else []
 
         return render_template('customer/track_order.html',
-                               order=order_dict, items=items_list, lang=lang)
+                               order=order_dict, items=items_list, lang=lang,
+                               whatsapp_number=WHATSAPP_NUMBER, error=None)
     except Exception as e:
         print(f"Order tracking error: {e}")
-        flash('Error loading order details', 'error')
-        return redirect(url_for('customer.index'))
+        return render_template('customer/track_order.html',
+                               order=None, items=[], lang=lang,
+                               whatsapp_number=WHATSAPP_NUMBER,
+                               error='Error loading order. Please try again.')
+
+
+@customer_bp.route('/track-order/<order_number>')
+def track_order(order_number):
+    """Legacy route — redirect to the search page."""
+    return redirect(url_for('customer.track_order_public', order=order_number))
 
 
 # ==================== WISHLIST ====================
