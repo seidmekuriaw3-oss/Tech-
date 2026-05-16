@@ -205,11 +205,11 @@
                     <!-- Quantity Controls -->
                     <div class="cart-item-actions" style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
                         <div class="quantity-wrapper">
-                            <button class="quantity-btn" onclick="updateCartItemQuantity('{{ item.product_id }}', {{ item.quantity - 1 }})">-</button>
+                            <button class="quantity-btn" onclick="changeQty(this, -1)">-</button>
                             <input type="number" class="quantity-input" value="{{ item.quantity }}" min="1" 
                                    data-id="{{ item.product_id }}"
-                                   onchange="updateCartItemQuantity('{{ item.product_id }}', parseInt(this.value))">
-                            <button class="quantity-btn" onclick="updateCartItemQuantity('{{ item.product_id }}', {{ item.quantity + 1 }})">+</button>
+                                   onchange="updateCartItemQuantity('{{ item.product_id }}', parseInt(this.value) || 1)">
+                            <button class="quantity-btn" onclick="changeQty(this, 1)">+</button>
                         </div>
                         <a href="#" class="remove-item" onclick="removeCartItem('{{ item.product_id }}'); return false;">🗑️ Remove</a>
                     </div>
@@ -331,198 +331,142 @@
 </div>
 
 <script>
-    function updateCartItemQuantity(productId, newQuantity) {
-        if (newQuantity < 1) {
-            removeCartItem(productId);
-            return;
-        }
-        
-        fetch('{{ url_for('api.api_cart_update') }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({
-                product_id: parseInt(productId),
-                quantity: newQuantity
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                const quantityInput = document.querySelector(`.quantity-input[data-id="${productId}"]`);
-                if (quantityInput) quantityInput.value = newQuantity;
-                
-                const itemCard = document.querySelector(`.cart-item[data-id="${productId}"]`);
-                if (itemCard) {
-                    const itemTotalSpan = itemCard.querySelector('.item-total');
-                    if (itemTotalSpan) itemTotalSpan.textContent = formatPriceNumber(data.item_total) + ' ETB';
-                }
-                
-                const summarySubtotal = document.getElementById('summarySubtotal');
-                const summaryDiscount = document.getElementById('summaryDiscount');
-                const summaryShipping = document.getElementById('summaryShipping');
-                const summaryTotal = document.getElementById('summaryTotal');
-                
-                if (summarySubtotal) summarySubtotal.textContent = formatPriceNumber(data.subtotal) + ' ETB';
-                if (summaryDiscount && data.discount > 0) {
-                    summaryDiscount.textContent = '- ' + formatPriceNumber(data.discount) + ' ETB';
-                }
-                if (summaryShipping) {
-                    summaryShipping.textContent = data.shipping_cost === 0 ? 'Free' : formatPriceNumber(data.shipping_cost) + ' ETB';
-                }
-                if (summaryTotal) summaryTotal.textContent = formatPriceNumber(data.total) + ' ETB';
-                
-                if (window.updateCartCount) window.updateCartCount(data.count);
-                if (window.showToast) window.showToast('Cart updated', 'success');
-            } else {
-                if (window.showToast) window.showToast('Failed to update cart', 'error');
-            }
-        })
-        .catch(error => {
-            console.error('Error updating cart:', error);
-            if (window.showToast) window.showToast('Error updating cart', 'error');
-        });
-    }
-    
-    function removeCartItem(productId) {
-        const confirmFn = window.showConfirm || confirm;
-        const callback = () => {
-            fetch('{{ url_for('api.api_cart_remove') }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify({ product_id: parseInt(productId) })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    const itemCard = document.querySelector(`.cart-item[data-id="${productId}"]`);
-                    if (itemCard) {
-                        itemCard.style.transition = 'opacity 0.3s';
-                        itemCard.style.opacity = '0';
-                        setTimeout(() => itemCard.remove(), 300);
-                    }
-                    
-                    const summarySubtotal = document.getElementById('summarySubtotal');
-                    const summaryDiscount = document.getElementById('summaryDiscount');
-                    const summaryShipping = document.getElementById('summaryShipping');
-                    const summaryTotal = document.getElementById('summaryTotal');
-                    
-                    if (summarySubtotal) summarySubtotal.textContent = formatPriceNumber(data.subtotal) + ' ETB';
-                    if (summaryDiscount && data.discount > 0) {
-                        summaryDiscount.textContent = '- ' + formatPriceNumber(data.discount) + ' ETB';
-                    }
-                    if (summaryShipping) {
-                        summaryShipping.textContent = data.shipping_cost === 0 ? 'Free' : formatPriceNumber(data.shipping_cost) + ' ETB';
-                    }
-                    if (summaryTotal) summaryTotal.textContent = formatPriceNumber(data.total) + ' ETB';
-                    
-                    if (window.updateCartCount) window.updateCartCount(data.count);
-                    if (window.showToast) window.showToast('Item removed from cart', 'success');
-                    
-                    const remainingItems = document.querySelectorAll('.cart-item').length;
-                    if (remainingItems === 0) {
-                        location.reload();
-                    }
-                } else {
-                    if (window.showToast) window.showToast('Failed to remove item', 'error');
-                }
-            })
-            .catch(error => {
-                console.error('Error removing item:', error);
-                if (window.showToast) window.showToast('Error removing item', 'error');
-            });
-        };
-        
-        if (window.showConfirm) {
-            window.showConfirm('Remove Item', 'Are you sure you want to remove this item from your cart?', callback);
-        } else {
-            if (confirm('Are you sure you want to remove this item from your cart?')) callback();
-        }
-    }
-    
-    function clearCart() {
-        const confirmFn = window.showConfirm || confirm;
-        const callback = () => {
-            fetch('{{ url_for('cart.clear_cart') }}', {
-                method: 'POST',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
-            .then(() => {
-                if (window.showToast) window.showToast('Cart cleared', 'success');
-                location.reload();
-            })
-            .catch(() => {
-                if (window.showToast) window.showToast('Error clearing cart', 'error');
-            });
-        };
-        
-        if (window.showConfirm) {
-            window.showConfirm('Clear Cart', 'Are you sure you want to remove all items from your cart?', callback);
-        } else {
-            if (confirm('Are you sure you want to remove all items from your cart?')) callback();
-        }
-    }
-    
-    function toggleCouponInput() {
-        const input = document.getElementById('couponInput');
-        if (input) {
-            if (input.style.display === 'none' || !input.style.display) {
-                input.style.display = 'flex';
-            } else {
-                input.style.display = 'none';
-            }
-        }
-    }
-    
-    function applyCoupon() {
-        const code = document.getElementById('couponCode')?.value.trim();
-        if (!code) {
-            if (window.showToast) window.showToast('Please enter a coupon code', 'warning');
-            return;
-        }
-        
-        fetch('{{ url_for('api.api_cart_update') }}', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({ code: code })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                if (window.showToast) window.showToast(`Coupon applied! You saved ${formatPriceNumber(data.discount)} ETB`, 'success');
-                setTimeout(() => location.reload(), 1000);
-            } else {
-                if (window.showToast) window.showToast(data.error || 'Invalid coupon code', 'error');
-            }
-        })
-        .catch(error => {
-            console.error('Error applying coupon:', error);
-            if (window.showToast) window.showToast('Error applying coupon', 'error');
-        });
-    }
-    
     function formatPriceNumber(price) {
         if (price === undefined || price === null) return '0';
         const num = parseFloat(price);
         if (isNaN(num)) return '0';
         return num.toLocaleString('en-US');
     }
-    
-    // Make functions globally available
+
+    function updateSummary(data) {
+        const summarySubtotal = document.getElementById('summarySubtotal');
+        const summaryDiscount = document.getElementById('summaryDiscount');
+        const summaryShipping = document.getElementById('summaryShipping');
+        const summaryTotal = document.getElementById('summaryTotal');
+        if (summarySubtotal && data.subtotal != null) summarySubtotal.textContent = formatPriceNumber(data.subtotal) + ' ETB';
+        if (summaryDiscount && data.discount > 0) summaryDiscount.textContent = '- ' + formatPriceNumber(data.discount) + ' ETB';
+        if (summaryShipping && data.shipping_cost != null) summaryShipping.textContent = data.shipping_cost === 0 ? 'Free' : formatPriceNumber(data.shipping_cost) + ' ETB';
+        if (summaryTotal && data.total != null) summaryTotal.textContent = formatPriceNumber(data.total) + ' ETB';
+        if (window.updateCartCount && data.count != null) window.updateCartCount(data.count);
+    }
+
+    function changeQty(btn, delta) {
+        const wrapper = btn.closest('.quantity-wrapper');
+        const input = wrapper.querySelector('.quantity-input');
+        const productId = input.dataset.id;
+        const newQty = Math.max(1, (parseInt(input.value) || 1) + delta);
+        updateCartItemQuantity(productId, newQty);
+    }
+
+    function updateCartItemQuantity(productId, newQuantity) {
+        if (newQuantity < 1) {
+            removeCartItem(productId);
+            return;
+        }
+
+        const input = document.querySelector(`.quantity-input[data-id="${productId}"]`);
+        if (input) input.disabled = true;
+
+        fetch('{{ url_for('api.api_cart_update') }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify({ product_id: parseInt(productId), quantity: newQuantity })
+        })
+        .then(response => {
+            if (!response.ok) return response.json().catch(() => ({ success: false, error: 'Server error' }));
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                if (input) { input.value = newQuantity; input.disabled = false; }
+                const itemCard = document.querySelector(`.cart-item[data-id="${productId}"]`);
+                if (itemCard && data.item_total != null) {
+                    const itemTotalSpan = itemCard.querySelector('.item-total');
+                    if (itemTotalSpan) itemTotalSpan.textContent = formatPriceNumber(data.item_total) + ' ETB';
+                }
+                updateSummary(data);
+                if (window.showToast) window.showToast('Cart updated', 'success');
+            } else {
+                if (input) input.disabled = false;
+                if (window.showToast) window.showToast(data.error || 'Failed to update cart', 'error');
+            }
+        })
+        .catch(() => {
+            if (input) input.disabled = false;
+            if (window.showToast) window.showToast('Network error — please try again', 'error');
+        });
+    }
+
+    function removeCartItem(productId) {
+        const doRemove = () => {
+            fetch('{{ url_for('api.api_cart_remove') }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ product_id: parseInt(productId) })
+            })
+            .then(response => {
+                if (!response.ok) return response.json().catch(() => ({ success: false, error: 'Server error' }));
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    const itemCard = document.querySelector(`.cart-item[data-id="${productId}"]`);
+                    if (itemCard) {
+                        itemCard.style.transition = 'opacity 0.3s';
+                        itemCard.style.opacity = '0';
+                        setTimeout(() => {
+                            itemCard.remove();
+                            if (!document.querySelector('.cart-item')) location.reload();
+                        }, 300);
+                    }
+                    updateSummary(data);
+                    if (window.updateCartCount && data.count != null) window.updateCartCount(data.count);
+                    if (window.showToast) window.showToast('Item removed from cart', 'success');
+                } else {
+                    if (window.showToast) window.showToast(data.error || 'Failed to remove item', 'error');
+                }
+            })
+            .catch(() => {
+                if (window.showToast) window.showToast('Network error — please try again', 'error');
+            });
+        };
+
+        if (window.showConfirm) {
+            window.showConfirm('Remove Item', 'Are you sure you want to remove this item?', doRemove);
+        } else {
+            if (confirm('Are you sure you want to remove this item?')) doRemove();
+        }
+    }
+
+    function clearCart() {
+        const doIt = () => {
+            fetch('{{ url_for('cart.clear_cart') }}', { method: 'GET' })
+            .then(() => location.reload())
+            .catch(() => location.reload());
+        };
+        if (window.showConfirm) {
+            window.showConfirm('Clear Cart', 'Remove all items from your cart?', doIt);
+        } else {
+            if (confirm('Remove all items from your cart?')) doIt();
+        }
+    }
+
+    function toggleCouponInput() {
+        const input = document.getElementById('couponInput');
+        if (input) input.style.display = (input.style.display === 'none' || !input.style.display) ? 'flex' : 'none';
+    }
+
+    function applyCoupon() {
+        const code = document.getElementById('couponCode')?.value.trim();
+        if (!code) { if (window.showToast) window.showToast('Please enter a coupon code', 'warning'); return; }
+        if (window.showToast) window.showToast('Coupon codes are not available yet', 'info');
+    }
+
     window.updateCartItemQuantity = updateCartItemQuantity;
     window.removeCartItem = removeCartItem;
     window.clearCart = clearCart;
     window.toggleCouponInput = toggleCouponInput;
     window.applyCoupon = applyCoupon;
+    window.changeQty = changeQty;
 </script>
 {% endblock %}
