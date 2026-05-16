@@ -29,6 +29,12 @@
         background: transparent;
         font-weight: 600;
         font-size: 16px;
+        -moz-appearance: textfield;
+    }
+    .quantity-input::-webkit-outer-spin-button,
+    .quantity-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
     }
     .remove-item {
         color: #f44336;
@@ -206,9 +212,8 @@
                     <div class="cart-item-actions" style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
                         <div class="quantity-wrapper">
                             <button class="quantity-btn" onclick="changeQty(this, -1)">-</button>
-                            <input type="number" class="quantity-input" value="{{ item.quantity }}" min="1" 
-                                   data-id="{{ item.product_id }}"
-                                   onchange="updateCartItemQuantity('{{ item.product_id }}', parseInt(this.value) || 1)">
+                            <input type="number" class="quantity-input" value="{{ item.quantity }}" min="1"
+                                   data-id="{{ item.product_id }}" readonly>
                             <button class="quantity-btn" onclick="changeQty(this, 1)">+</button>
                         </div>
                         <a href="#" class="remove-item" onclick="removeCartItem('{{ item.product_id }}'); return false;">🗑️ Remove</a>
