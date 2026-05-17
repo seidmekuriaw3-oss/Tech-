@@ -335,120 +335,117 @@
     {% endif %}
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
 <script>
+(function() {
+    var UPDATE_URL = '{{ url_for('api.api_cart_update') }}';
+    var REMOVE_URL = '{{ url_for('api.api_cart_remove') }}';
+    var CLEAR_URL  = '{{ url_for('cart.clear_cart') }}';
+
     function formatPriceNumber(price) {
         if (price === undefined || price === null) return '0';
-        const num = parseFloat(price);
+        var num = parseFloat(price);
         if (isNaN(num)) return '0';
         return num.toLocaleString('en-US');
     }
 
     function updateSummary(data) {
-        const summarySubtotal = document.getElementById('summarySubtotal');
-        const summaryDiscount = document.getElementById('summaryDiscount');
-        const summaryShipping = document.getElementById('summaryShipping');
-        const summaryTotal = document.getElementById('summaryTotal');
-        if (summarySubtotal && data.subtotal != null) summarySubtotal.textContent = formatPriceNumber(data.subtotal) + ' ETB';
-        if (summaryDiscount && data.discount > 0) summaryDiscount.textContent = '- ' + formatPriceNumber(data.discount) + ' ETB';
-        if (summaryShipping && data.shipping_cost != null) summaryShipping.textContent = data.shipping_cost === 0 ? 'Free' : formatPriceNumber(data.shipping_cost) + ' ETB';
-        if (summaryTotal && data.total != null) summaryTotal.textContent = formatPriceNumber(data.total) + ' ETB';
+        var s = document.getElementById('summarySubtotal');
+        var d = document.getElementById('summaryDiscount');
+        var sh = document.getElementById('summaryShipping');
+        var t = document.getElementById('summaryTotal');
+        if (s && data.subtotal != null) s.textContent = formatPriceNumber(data.subtotal) + ' ETB';
+        if (d && data.discount > 0) d.textContent = '- ' + formatPriceNumber(data.discount) + ' ETB';
+        if (sh && data.shipping_cost != null) sh.textContent = data.shipping_cost === 0 ? 'Free' : formatPriceNumber(data.shipping_cost) + ' ETB';
+        if (t && data.total != null) t.textContent = formatPriceNumber(data.total) + ' ETB';
         if (window.updateCartCount && data.count != null) window.updateCartCount(data.count);
     }
 
     function changeQty(btn, delta) {
-        const wrapper = btn.closest('.quantity-wrapper');
-        const input = wrapper.querySelector('.quantity-input');
-        const productId = input.dataset.id;
-        const newQty = Math.max(1, (parseInt(input.value) || 1) + delta);
-        updateCartItemQuantity(productId, newQty);
+        var wrapper = btn.closest('.quantity-wrapper');
+        var input = wrapper ? wrapper.querySelector('.quantity-input') : null;
+        if (!input) return;
+        var productId = input.getAttribute('data-id');
+        var newQty = Math.max(1, (parseInt(input.value) || 1) + delta);
+        doUpdateQty(productId, newQty, input);
     }
 
-    function updateCartItemQuantity(productId, newQuantity) {
-        if (newQuantity < 1) {
-            removeCartItem(productId);
-            return;
-        }
-
-        const input = document.querySelector(`.quantity-input[data-id="${productId}"]`);
-        if (input) input.disabled = true;
-
-        fetch('{{ url_for('api.api_cart_update') }}', {
+    function doUpdateQty(productId, newQuantity, input) {
+        if (newQuantity < 1) { doRemoveItem(productId); return; }
+        var inp = input || document.querySelector('.quantity-input[data-id="' + productId + '"]');
+        if (inp) inp.style.opacity = '0.5';
+        fetch(UPDATE_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
             body: JSON.stringify({ product_id: parseInt(productId), quantity: newQuantity })
         })
-        .then(response => {
-            if (!response.ok) return response.json().catch(() => ({ success: false, error: 'Server error' }));
-            return response.json();
-        })
-        .then(data => {
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (inp) inp.style.opacity = '1';
             if (data.success) {
-                if (input) { input.value = newQuantity; input.disabled = false; }
-                const itemCard = document.querySelector(`.cart-item[data-id="${productId}"]`);
-                if (itemCard && data.item_total != null) {
-                    const itemTotalSpan = itemCard.querySelector('.item-total');
-                    if (itemTotalSpan) itemTotalSpan.textContent = formatPriceNumber(data.item_total) + ' ETB';
+                if (inp) inp.value = newQuantity;
+                var card = document.querySelector('.cart-item[data-id="' + productId + '"]');
+                if (card && data.item_total != null) {
+                    var span = card.querySelector('.item-total');
+                    if (span) span.textContent = formatPriceNumber(data.item_total) + ' ETB';
                 }
                 updateSummary(data);
                 if (window.showToast) window.showToast('Cart updated', 'success');
             } else {
-                if (input) input.disabled = false;
                 if (window.showToast) window.showToast(data.error || 'Failed to update cart', 'error');
             }
         })
-        .catch(() => {
-            if (input) input.disabled = false;
+        .catch(function() {
+            if (inp) inp.style.opacity = '1';
+            if (window.showToast) window.showToast('Network error — please try again', 'error');
+        });
+    }
+
+    function doRemoveItem(productId) {
+        fetch(REMOVE_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify({ product_id: parseInt(productId) })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.success) {
+                var card = document.querySelector('.cart-item[data-id="' + productId + '"]');
+                if (card) {
+                    card.style.transition = 'opacity 0.3s';
+                    card.style.opacity = '0';
+                    setTimeout(function() {
+                        card.remove();
+                        if (!document.querySelector('.cart-item')) location.reload();
+                    }, 300);
+                }
+                updateSummary(data);
+                if (window.showToast) window.showToast('Item removed from cart', 'success');
+            } else {
+                if (window.showToast) window.showToast(data.error || 'Failed to remove item', 'error');
+            }
+        })
+        .catch(function() {
             if (window.showToast) window.showToast('Network error — please try again', 'error');
         });
     }
 
     function removeCartItem(productId) {
-        const doRemove = () => {
-            fetch('{{ url_for('api.api_cart_remove') }}', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                body: JSON.stringify({ product_id: parseInt(productId) })
-            })
-            .then(response => {
-                if (!response.ok) return response.json().catch(() => ({ success: false, error: 'Server error' }));
-                return response.json();
-            })
-            .then(data => {
-                if (data.success) {
-                    const itemCard = document.querySelector(`.cart-item[data-id="${productId}"]`);
-                    if (itemCard) {
-                        itemCard.style.transition = 'opacity 0.3s';
-                        itemCard.style.opacity = '0';
-                        setTimeout(() => {
-                            itemCard.remove();
-                            if (!document.querySelector('.cart-item')) location.reload();
-                        }, 300);
-                    }
-                    updateSummary(data);
-                    if (window.updateCartCount && data.count != null) window.updateCartCount(data.count);
-                    if (window.showToast) window.showToast('Item removed from cart', 'success');
-                } else {
-                    if (window.showToast) window.showToast(data.error || 'Failed to remove item', 'error');
-                }
-            })
-            .catch(() => {
-                if (window.showToast) window.showToast('Network error — please try again', 'error');
-            });
-        };
-
         if (window.showConfirm) {
-            window.showConfirm('Remove Item', 'Are you sure you want to remove this item?', doRemove);
+            window.showConfirm('Remove Item', 'Are you sure you want to remove this item?', function() { doRemoveItem(productId); });
         } else {
-            if (confirm('Are you sure you want to remove this item?')) doRemove();
+            if (confirm('Are you sure you want to remove this item?')) doRemoveItem(productId);
         }
     }
 
     function clearCart() {
-        const doIt = () => {
-            fetch('{{ url_for('cart.clear_cart') }}', { method: 'GET' })
-            .then(() => location.reload())
-            .catch(() => location.reload());
-        };
+        function doIt() {
+            fetch(CLEAR_URL, { method: 'GET', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function() { location.reload(); })
+            .catch(function() { location.reload(); });
+        }
         if (window.showConfirm) {
             window.showConfirm('Clear Cart', 'Remove all items from your cart?', doIt);
         } else {
@@ -457,21 +454,22 @@
     }
 
     function toggleCouponInput() {
-        const input = document.getElementById('couponInput');
-        if (input) input.style.display = (input.style.display === 'none' || !input.style.display) ? 'flex' : 'none';
+        var inp = document.getElementById('couponInput');
+        if (inp) inp.style.display = (inp.style.display === 'none' || !inp.style.display) ? 'flex' : 'none';
     }
 
     function applyCoupon() {
-        const code = document.getElementById('couponCode')?.value.trim();
-        if (!code) { if (window.showToast) window.showToast('Please enter a coupon code', 'warning'); return; }
+        var code = (document.getElementById('couponCode') || {}).value;
+        if (!code || !code.trim()) { if (window.showToast) window.showToast('Please enter a coupon code', 'warning'); return; }
         if (window.showToast) window.showToast('Coupon codes are not available yet', 'info');
     }
 
-    window.updateCartItemQuantity = updateCartItemQuantity;
+    window.changeQty = changeQty;
+    window.updateCartItemQuantity = doUpdateQty;
     window.removeCartItem = removeCartItem;
     window.clearCart = clearCart;
     window.toggleCouponInput = toggleCouponInput;
     window.applyCoupon = applyCoupon;
-    window.changeQty = changeQty;
+})();
 </script>
 {% endblock %}

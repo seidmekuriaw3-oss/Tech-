@@ -18845,3 +18845,4 @@ NameError: name 'WHATSAPP_NUMBER' is not defined
 2026-05-16 17:28:27,338 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/static/images/logo.svg
 2026-05-16 17:38:48,492 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/favicon.ico
 2026-05-17 01:18:41,608 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/favicon.ico
+2026-05-17 01:56:39,310 - app - WARNING - 404 Error: http://localhost:5000/api/admin/ads
