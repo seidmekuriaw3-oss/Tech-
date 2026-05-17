@@ -7,43 +7,46 @@
 
 /* ==================== CSS Variables ==================== */
 :root {
-    --primary: #1a73e8;
-    --primary-dark: #0d47a1;
-    --primary-light: #4285f4;
-    --secondary: #ff9800;
-    --secondary-dark: #f57c00;
+    --primary: #c9a84c;
+    --primary-dark: #9a7a2e;
+    --primary-light: #e8c96a;
+    --secondary: #f0c040;
+    --secondary-dark: #d4a017;
     --success: #4caf50;
-    --danger: #f44336;
-    --warning: #ff9800;
-    --info: #2196f3;
-    --dark: #2c3e50;
-    --light: #f5f5f5;
-    --gray: #6c757d;
-    --gray-light: #e9ecef;
-    --white: #ffffff;
+    --danger: #e53935;
+    --warning: #ffb300;
+    --info: #c9a84c;
+    --dark: #e8e0cc;
+    --light: #111111;
+    --gray: #888888;
+    --gray-light: #252525;
+    --white: #1e1e1e;
     --black: #000000;
-    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
-    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
-    --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
+    --gold: #c9a84c;
+    --gold-light: #f0c040;
+    --gold-dim: rgba(201, 168, 76, 0.15);
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 10px 24px rgba(0, 0, 0, 0.6);
+    --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.7);
+    --shadow-gold: 0 6px 20px rgba(201, 168, 76, 0.25);
     --radius-sm: 4px;
     --radius-md: 8px;
     --radius-lg: 12px;
     --radius-xl: 16px;
     --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --border-gold: 1px solid rgba(201, 168, 76, 0.25);
+    --border-subtle: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-/* Dark Mode Variables */
+/* Dark Mode Variables — already dark by default; minor deepening */
 @media (prefers-color-scheme: dark) {
     :root {
-        --light: #1a1a2e;
-        --white: #16213e;
-        --dark: #e0e0e0;
-        --gray: #aaaaaa;
-        --gray-light: #2a2a3e;
-        --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
-        --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
-        --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.4);
+        --light: #0d0d0d;
+        --white: #1a1a1a;
+        --dark: #ece4d0;
+        --gray: #999999;
+        --gray-light: #222222;
     }
 }
 
@@ -118,13 +121,14 @@ img {
 
 /* ==================== Header & Navigation ==================== */
 .header {
-    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-    color: var(--white);
-    padding: 1rem 2rem;
+    background: #0a0a0a;
+    border-bottom: 1px solid rgba(201, 168, 76, 0.2);
+    color: var(--dark);
+    padding: 0.75rem 2rem;
     position: sticky;
     top: 0;
     z-index: 1000;
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
 }
 
 .header-container {
@@ -169,30 +173,38 @@ img {
 
 .search-box input {
     flex: 1;
-    padding: 0.75rem 1rem;
+    padding: 0.65rem 1rem;
     border: none;
     border-radius: 50px 0 0 50px;
     font-size: 0.9rem;
     outline: none;
     transition: var(--transition);
+    background: #1e1e1e;
+    color: #e8e0cc;
+}
+
+.search-box input::placeholder {
+    color: #666;
 }
 
 .search-box input:focus {
-    box-shadow: 0 0 0 2px var(--secondary);
+    box-shadow: 0 0 0 2px var(--primary);
+    background: #252525;
 }
 
 .search-box button {
-    padding: 0.75rem 1.25rem;
-    background: var(--secondary);
-    color: var(--white);
+    padding: 0.65rem 1.25rem;
+    background: var(--primary);
+    color: #0a0a0a;
     border: none;
     border-radius: 0 50px 50px 0;
     cursor: pointer;
     transition: var(--transition);
+    font-weight: 700;
 }
 
 .search-box button:hover {
-    background: var(--secondary-dark);
+    background: var(--gold-light);
     transform: scale(1.02);
 }
 
@@ -314,22 +326,26 @@ img {
 
 .btn-primary {
     background: var(--primary);
-    color: var(--white);
+    color: #0a0a0a;
+    font-weight: 700;
 }
 
 .btn-primary:hover {
-    background: var(--primary-dark);
+    background: var(--gold-light);
+    color: #0a0a0a;
     transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-gold);
 }
 
 .btn-secondary {
     background: var(--secondary);
-    color: var(--white);
+    color: #0a0a0a;
+    font-weight: 700;
 }
 
 .btn-secondary:hover {
-    background: var(--secondary-dark);
+    background: var(--gold-light);
+    color: #0a0a0a;
     transform: translateY(-2px);
 }
 
@@ -341,7 +357,7 @@ img {
 
 .btn-outline:hover {
     background: var(--primary);
-    color: var(--white);
+    color: #0a0a0a;
     transform: translateY(-2px);
 }
 
@@ -386,7 +402,8 @@ img {
 
 /* ==================== Cards & Products ==================== */
 .product-card {
-    background: var(--white);
+    background: #1a1a1a;
+    border: 1px solid #2a2a2a;
     border-radius: var(--radius-lg);
     overflow: hidden;
     box-shadow: var(--shadow-sm);
@@ -396,8 +413,9 @@ img {
 }
 
 .product-card:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px);
+    border-color: rgba(201, 168, 76, 0.5);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 0 1px rgba(201,168,76,0.15);
 }
 
 .product-image {
@@ -513,8 +531,8 @@ img {
 /* Products Grid */
 .products-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.2rem;
     margin: 2rem 0;
 }
 
@@ -572,14 +590,16 @@ img {
 
 /* ==================== Hero Section ==================== */
 .hero {
-    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-    color: var(--white);
+    background: linear-gradient(135deg, #1a1400 0%, #0a0a0a 55%, #110e00 100%);
+    border: 1px solid rgba(201, 168, 76, 0.18);
+    color: var(--dark);
     padding: 3rem;
     border-radius: var(--radius-lg);
     text-align: center;
     margin-bottom: 2rem;
     position: relative;
     overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(201,168,76,0.15);
 }
 
 .hero::before {
@@ -891,7 +911,7 @@ img {
 .form-control:focus {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+    box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.18);
 }
 
 .form-control.error {
@@ -967,7 +987,7 @@ select.form-control {
 }
 
 .admin-table tbody tr:hover {
-    background: rgba(26, 115, 232, 0.05);
+    background: rgba(201, 168, 76, 0.06);
 }
 
 .admin-table-actions {
@@ -1013,7 +1033,7 @@ select.form-control {
 }
 
 .admin-table-actions .view:hover {
-    background: #1976d2;
+    background: var(--primary-dark);
     transform: translateY(-1px);
 }
 
@@ -1028,42 +1048,42 @@ select.form-control {
 }
 
 .status-pending {
-    background: #fff3e0;
-    color: #ff9800;
+    background: rgba(255, 179, 0, 0.15);
+    color: #ffb300;
 }
 
 .status-confirmed {
-    background: #e3f2fd;
-    color: #2196f3;
+    background: rgba(201, 168, 76, 0.15);
+    color: #c9a84c;
 }
 
 .status-processing {
-    background: #e8eaf6;
-    color: #3f51b5;
+    background: rgba(150, 140, 220, 0.15);
+    color: #b0a8e8;
 }
 
 .status-shipped {
-    background: #e8f5e9;
-    color: #4caf50;
+    background: rgba(76, 175, 80, 0.15);
+    color: #81c784;
 }
 
 .status-delivered {
-    background: #e8f5e9;
-    color: #2e7d32;
+    background: rgba(76, 175, 80, 0.15);
+    color: #81c784;
 }
 
 .status-cancelled {
-    background: #ffebee;
-    color: #f44336;
+    background: rgba(229, 57, 53, 0.15);
+    color: #ef9a9a;
 }
 
 /* Dark mode status badges */
 @media (prefers-color-scheme: dark) {
-    .status-pending { background: #4a3a1a; color: #ffb74d; }
-    .status-confirmed { background: #1a3a5c; color: #64b5f6; }
-    .status-processing { background: #2a2a5c; color: #7986cb; }
-    .status-shipped, .status-delivered { background: #1a3a2a; color: #81c784; }
-    .status-cancelled { background: #4a1a1a; color: #ef9a9a; }
+    .status-pending { background: rgba(255,179,0,0.12); color: #ffb300; }
+    .status-confirmed { background: rgba(201,168,76,0.12); color: #c9a84c; }
+    .status-processing { background: rgba(150,140,220,0.12); color: #b0a8e8; }
+    .status-shipped, .status-delivered { background: rgba(76,175,80,0.12); color: #81c784; }
+    .status-cancelled { background: rgba(229,57,53,0.12); color: #ef9a9a; }
 }
 
 /* ==================== Loading Spinner ==================== */
@@ -1114,12 +1134,13 @@ select.form-control {
     bottom: 0;
     left: 0;
     right: 0;
-    background: var(--white);
+    background: rgba(10, 10, 10, 0.97);
+    border-top: 1px solid rgba(201, 168, 76, 0.18);
     display: none;
     justify-content: space-around;
     align-items: center;
     padding: 0.8rem;
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 -2px 20px rgba(0, 0, 0, 0.6);
     z-index: 100;
 }
 
@@ -1158,8 +1179,9 @@ select.form-control {
 
 /* ==================== Footer ==================== */
 .footer {
-    background: var(--dark);
-    color: var(--white);
+    background: #0a0a0a;
+    border-top: 1px solid rgba(201, 168, 76, 0.18);
+    color: #e8e0cc;
     text-align: center;
     padding: 2rem;
     margin-top: 3rem;
@@ -1177,7 +1199,7 @@ select.form-control {
 }
 
 .footer a:hover {
-    color: var(--secondary);
+    color: var(--primary);
     opacity: 1;
 }
 
@@ -1892,7 +1914,7 @@ select.form-control {
 .ads-form textarea:focus {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+    box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.1);
 }
 
 .btn-submit {
@@ -1937,7 +1959,7 @@ select.form-control {
 }
 
 .ads-table tr:hover {
-    background: rgba(26, 115, 232, 0.05);
+    background: rgba(201, 168, 76, 0.06);
 }
 
 .delete-btn {
@@ -2131,7 +2153,7 @@ select.form-control {
     }
     
     body {
-        background: white;
+        background: #1e1e1e;
         padding: 0;
         margin: 0;
         color: black;
@@ -2313,7 +2335,7 @@ select.form-control {
     box-shadow: 0 10px 28px rgba(0,0,0,0.14) !important;
 }
 .prof-info-card {
-    background: #ffffff;
+    background: #1a1a1a;
     border-radius: 20px;
     padding: 20px;
     margin-bottom: 16px;
