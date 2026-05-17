@@ -18833,3 +18833,15 @@ NameError: name 'WHATSAPP_NUMBER' is not defined
 2026-05-16 10:24:09,842 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/static/images/logo.svg
 2026-05-16 10:25:56,404 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/favicon.ico
 2026-05-16 10:28:54,543 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/favicon.ico
+2026-05-16 12:34:44,880 - app - WARNING - Slow request: POST /admin/products/edit/11 - 1.22s
+2026-05-16 12:41:34,311 - app - WARNING - Slow request: POST /admin/products/edit/4 - 2.52s
+2026-05-16 12:42:28,172 - app - WARNING - Slow request: POST /admin/products/edit/4 - 1.31s
+2026-05-16 12:43:14,326 - app - WARNING - Slow request: POST /admin/products/edit/6 - 1.85s
+2026-05-16 12:43:15,305 - app - WARNING - Slow request: POST /admin/products/edit/6 - 10.77s
+2026-05-16 12:45:52,211 - app - WARNING - Slow request: POST /admin/products/edit/3 - 1.44s
+2026-05-16 13:21:03,316 - app - WARNING - Slow request: POST /admin/ads/create - 14.09s
+2026-05-16 13:22:44,748 - app - WARNING - Slow request: POST /admin/ads/create - 5.01s
+2026-05-16 16:31:58,797 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/static/images/logo.svg
+2026-05-16 17:28:27,338 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/static/images/logo.svg
+2026-05-16 17:38:48,492 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/favicon.ico
+2026-05-17 01:18:41,608 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/favicon.ico

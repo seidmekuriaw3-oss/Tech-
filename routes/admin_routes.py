@@ -291,7 +291,7 @@ def product_edit(pid):
         return redirect(url_for('admin.products'))
 
 
-@admin_bp.route('/products/delete/<int:pid>')
+@admin_bp.route('/products/delete/<int:pid>', methods=['GET', 'DELETE'])
 @admin_required
 def product_delete(pid):
     try:
@@ -299,11 +299,59 @@ def product_delete(pid):
         cursor = conn.cursor()
         cursor.execute("UPDATE products SET is_active = 0 WHERE id = ?", (pid,))
         conn.commit()
+        if request.method == 'DELETE' or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'success': True, 'message': 'Product deleted successfully'})
         flash('Product deleted successfully!', 'success')
     except Exception as e:
         print(f"Product delete error: {e}")
+        if request.method == 'DELETE' or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'success': False, 'error': str(e)}), 500
         flash('Error deleting product.', 'error')
     return redirect(url_for('admin.products'))
+
+
+@admin_bp.route('/products/duplicate/<int:pid>', methods=['GET', 'POST'])
+@admin_required
+def product_duplicate(pid):
+    try:
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute("SELECT * FROM products WHERE id = ?", (pid,))
+        product = cursor.fetchone()
+        if not product:
+            return jsonify({'success': False, 'error': 'Product not found'}), 404
+        p = dict(product)
+        new_name = f"Copy of {p.get('name', '')}"
+        new_name_am = f"ቅጂ - {p.get('name_am', '')}" if p.get('name_am') else new_name
+        new_sku = f"COPY-{p.get('sku', str(pid))}"
+        cursor.execute("""
+            INSERT INTO products (
+                name, name_am, name_ar, name_en,
+                description, description_am, description_ar, description_en,
+                price, compare_price, stock_quantity, category_id,
+                material, color, sku, is_featured, is_new, thumbnail, is_active
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+            RETURNING id
+        """, (
+            new_name, new_name_am, p.get('name_ar'), p.get('name_en'),
+            p.get('description'), p.get('description_am'), p.get('description_ar'), p.get('description_en'),
+            p.get('price'), p.get('compare_price'), p.get('stock_quantity'), p.get('category_id'),
+            p.get('material'), p.get('color'), new_sku,
+            p.get('is_featured', 0), p.get('is_new', 0), p.get('thumbnail')
+        ))
+        row = cursor.fetchone()
+        new_id = row[0] if row else None
+        conn.commit()
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'success': True, 'message': 'Product duplicated successfully', 'new_id': new_id})
+        flash('Product duplicated successfully!', 'success')
+        return redirect(url_for('admin.products'))
+    except Exception as e:
+        print(f"Product duplicate error: {e}")
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'success': False, 'error': str(e)}), 500
+        flash('Error duplicating product.', 'error')
+        return redirect(url_for('admin.products'))
 
 
 @admin_bp.route('/products/toggle-featured/<int:pid>', methods=['POST'])
@@ -729,7 +777,7 @@ def ad_toggle(aid):
     return redirect(url_for('admin.ads'))
 
 
-@admin_bp.route('/ads/delete/<int:aid>')
+@admin_bp.route('/ads/delete/<int:aid>', methods=['GET', 'DELETE'])
 @admin_required
 def ad_delete(aid):
     try:
@@ -737,9 +785,13 @@ def ad_delete(aid):
         cursor = conn.cursor()
         cursor.execute("DELETE FROM advertisements WHERE id = ?", (aid,))
         conn.commit()
+        if request.method == 'DELETE' or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'success': True, 'message': 'Advertisement deleted successfully'})
         flash('Advertisement deleted successfully!', 'success')
     except Exception as e:
         print(f"Ad delete error: {e}")
+        if request.method == 'DELETE' or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'success': False, 'error': str(e)}), 500
         flash('Error deleting ad.', 'error')
     return redirect(url_for('admin.ads'))
 
