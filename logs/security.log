@@ -18830,6 +18830,7 @@ Traceback (most recent call last):
 NameError: name 'WHATSAPP_NUMBER' is not defined
 
 2026-05-16 02:10:46,439 - app - WARNING - 404 Error: http://localhost:5000/favicon.ico
+<<<<<<< HEAD
 2026-05-16 07:51:49,489 - app - WARNING - 404 Error: http://14ecb16e-96a5-422d-bd6c-ff5ae36e5072-00-4ijbhyl1ene8.janeway.replit.dev/favicon.ico
 2026-05-16 07:53:46,959 - app - WARNING - 404 Error: http://14ecb16e-96a5-422d-bd6c-ff5ae36e5072-00-4ijbhyl1ene8.janeway.replit.dev/static/images/logo.svg
 2026-05-16 07:53:50,280 - app - WARNING - 404 Error: http://14ecb16e-96a5-422d-bd6c-ff5ae36e5072-00-4ijbhyl1ene8.janeway.replit.dev/favicon.ico
@@ -18837,3 +18838,21 @@ NameError: name 'WHATSAPP_NUMBER' is not defined
 2026-05-16 08:03:33,217 - app - WARNING - 404 Error: http://localhost:5000/favicon.ico
 2026-05-16 08:08:12,694 - app - WARNING - Slow request: POST /admin/products/edit/4 - 2.10s
 2026-05-16 08:09:17,029 - app - WARNING - Slow request: POST /admin/products/edit/4 - 3.11s
+=======
+2026-05-16 10:24:09,842 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/static/images/logo.svg
+2026-05-16 10:25:56,404 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/favicon.ico
+2026-05-16 10:28:54,543 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/favicon.ico
+2026-05-16 12:34:44,880 - app - WARNING - Slow request: POST /admin/products/edit/11 - 1.22s
+2026-05-16 12:41:34,311 - app - WARNING - Slow request: POST /admin/products/edit/4 - 2.52s
+2026-05-16 12:42:28,172 - app - WARNING - Slow request: POST /admin/products/edit/4 - 1.31s
+2026-05-16 12:43:14,326 - app - WARNING - Slow request: POST /admin/products/edit/6 - 1.85s
+2026-05-16 12:43:15,305 - app - WARNING - Slow request: POST /admin/products/edit/6 - 10.77s
+2026-05-16 12:45:52,211 - app - WARNING - Slow request: POST /admin/products/edit/3 - 1.44s
+2026-05-16 13:21:03,316 - app - WARNING - Slow request: POST /admin/ads/create - 14.09s
+2026-05-16 13:22:44,748 - app - WARNING - Slow request: POST /admin/ads/create - 5.01s
+2026-05-16 16:31:58,797 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/static/images/logo.svg
+2026-05-16 17:28:27,338 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/static/images/logo.svg
+2026-05-16 17:38:48,492 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/favicon.ico
+2026-05-17 01:18:41,608 - app - WARNING - 404 Error: http://fe9bf4b8-2713-443a-a95f-47ed94558eb1-00-nwiptrk9p8ll.riker.replit.dev/favicon.ico
+2026-05-17 01:56:39,310 - app - WARNING - 404 Error: http://localhost:5000/api/admin/ads
+>>>>>>> 3cafecbc9a018a4e988e30b896439471f4450112

@@ -465,22 +465,6 @@
         {% endif %}
     </div>
 
-    <!-- Stats -->
-    <div class="inbox-stats">
-        <div class="inbox-stat">
-            <span>📨</span>
-            <div><strong>{{ total_count }}</strong><br>Total</div>
-        </div>
-        <div class="inbox-stat unread-stat">
-            <span>🔵</span>
-            <div><strong>{{ unread_count }}</strong><br>Unread</div>
-        </div>
-        <div class="inbox-stat">
-            <span>✅</span>
-            <div><strong>{{ total_count - unread_count }}</strong><br>Read</div>
-        </div>
-    </div>
-
     <!-- Filter Tabs -->
     <div class="filter-tabs">
         <a href="{{ url_for('admin.admin_inbox') }}{% if search %}?search={{ search }}{% endif %}"

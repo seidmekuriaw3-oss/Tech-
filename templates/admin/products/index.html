@@ -293,7 +293,7 @@
                             <button class="actions-btn">⋮</button>
                             <div class="actions-dropdown-content">
                                 <a href="{{ url_for('admin.product_edit', pid=product.id) }}">✏️ Edit</a>
-                                <a href="{{ url_for('admin.products', pid=product.id) }}">👁️ View</a>
+                                <a href="{{ url_for('admin.product_edit', pid=product.id) }}" target="_blank">👁️ View</a>
                                 <a onclick="toggleFeatured({{ product.id }}, this)">⭐ Toggle Featured</a>
                                 <a onclick="duplicateProduct({{ product.id }})">📋 Duplicate</a>
                                 <a href="#" onclick="deleteProduct({{ product.id }}, '{{ product.name_am }}')" style="color: #f44336;">🗑️ Delete</a>
@@ -578,7 +578,7 @@
 
     function duplicateProduct(productId) {
         showLoading(true);
-        fetch('{{ url_for('admin.product_create', pid=0) }}'.replace('/0', '/' + productId), {
+        fetch('{{ url_for('admin.product_duplicate', pid=0) }}'.replace('/0', '/' + productId), {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

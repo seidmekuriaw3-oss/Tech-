@@ -280,7 +280,7 @@ def update_cart():
 
 # ==================== CLEAR CART ====================
 
-@cart_bp.route('/clear')
+@cart_bp.route('/clear', methods=['GET', 'POST'])
 def clear_cart():
     """Clear entire cart"""
     if session.get('user_id'):
